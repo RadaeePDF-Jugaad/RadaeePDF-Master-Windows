@@ -48,8 +48,8 @@
                                   FontSize="20" 
                                   FontWeight="SemiBold"
                                   Margin="0,0,0,5"/>
-                        <HyperlinkButton Content="support@radaeepdf.com" 
-                                        NavigateUri="mailto:support@radaeepdf.com"
+                        <HyperlinkButton Content="radaee@jugaad.digital"
+                                        NavigateUri="mailto:radaee@jugaad.digital"
                                         FontSize="18"
                                         Padding="0"
                                         HorizontalAlignment="Left"/>
@@ -61,21 +61,21 @@
                                   FontSize="20" 
                                   FontWeight="SemiBold"
                                   Margin="0,0,0,5"/>
-                        <HyperlinkButton Content="https://www.radaeepdf.com" 
-                                        NavigateUri="https://www.radaeepdf.com"
+                        <HyperlinkButton Content="https://www.radaeepdf.com/"
+                                        NavigateUri="https://www.radaeepdf.com/"
                                         FontSize="18"
                                         Padding="0"
                                         HorizontalAlignment="Left"/>
                     </StackPanel>
-                    
+
                     <!-- Sito Web -->
                     <StackPanel>
                         <TextBlock Text="Web site:" 
                                   FontSize="20" 
                                   FontWeight="SemiBold"
                                   Margin="0,0,0,5"/>
-                        <HyperlinkButton Content="https://www.radaeepdf.com" 
-                                        NavigateUri="https://www.radaeepdf.com"
+                        <HyperlinkButton Content="www.radaeetz.com"
+                                        NavigateUri="https://www.radaeetz.com"
                                         FontSize="18"
                                         Padding="0"
                                         HorizontalAlignment="Left"/>

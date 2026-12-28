@@ -306,6 +306,15 @@
     <ClInclude Include="RDDOCXVPage.h" />
     <ClInclude Include="RDDOCXVSel.h" />
     <ClInclude Include="RDDOCXVThread.h" />
+    <ClInclude Include="RDEPUB.h" />
+    <ClInclude Include="EPUBViewer.h" />
+    <ClInclude Include="RDEPUBVBlk.h" />
+    <ClInclude Include="RDEPUBVCallback.h" />
+    <ClInclude Include="RDEPUBVFinder.h" />
+    <ClInclude Include="RDEPUBVLayout.h" />
+    <ClInclude Include="RDEPUBVPage.h" />
+    <ClInclude Include="RDEPUBVSel.h" />
+    <ClInclude Include="RDEPUBVThread.h" />
     <ClInclude Include="RDPDF.h" />
     <ClInclude Include="RDCom.h" />
     <ClInclude Include="RDPDFVFinder.h" />
@@ -321,12 +330,17 @@
     <ClInclude Include="RDPDFVPage.h" />
     <ClInclude Include="UWPCom.h" />
     <ClInclude Include="UWPDOCX.h" />
+    <ClInclude Include="UWPEPUB.h" />
     <ClInclude Include="UWPPDF.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="dllmain.cpp" />
     <ClCompile Include="DOCXViewer.cpp" />
     <ClCompile Include="RDDOCXVThread.cpp" />
+    <ClCompile Include="EPUBViewer.cpp" />
+    <ClCompile Include="RDEPUBVThread.cpp" />
+    <ClCompile Include="RDEPUBLinkFix.cpp" />
+    <ClCompile Include="RDEPUBStub.cpp" />
     <ClCompile Include="RDPDF.cpp">
       <CompileAsWinRT Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</CompileAsWinRT>
       <CompileAsWinRT Condition="'$(Configuration)|$(Platform)'=='Release|ARM'">true</CompileAsWinRT>

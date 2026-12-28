@@ -190,9 +190,16 @@
     <Compile Include="comm\PDFPageList.cs" />
     <Compile Include="comm\PDFPopup.cs" />
     <Compile Include="comm\DOCXReader.cs" />
+    <Compile Include="comm\EPUBReader.cs" />
     <Compile Include="comm\PDFReader.cs" />
     <Compile Include="DOCXReaderPage\DOCXReaderPage.xaml.cs">
       <DependentUpon>DOCXReaderPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="EPUBReaderPage\EPUBReaderPage.xaml.cs">
+      <DependentUpon>EPUBReaderPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="EPUBReaderPage\PopEPUBNav.xaml.cs">
+      <DependentUpon>PopEPUBNav.xaml</DependentUpon>
     </Compile>
     <Compile Include="Modules\FTS.cs" />
     <Compile Include="Modules\FTSJsonManager.cs" />
@@ -297,6 +304,7 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="Assets\imgs\docx_icon.png" />
+    <Content Include="Assets\imgs\epub_icon.png" />
     <Content Include="Assets\imgs\icon_attachment.png" />
     <Content Include="Assets\imgs\icon_check_box.png" />
     <Content Include="Assets\imgs\icon_convert_pdf.png" />
@@ -398,6 +406,14 @@
       <SubType>Designer</SubType>
     </ApplicationDefinition>
     <Page Include="DOCXReaderPage\DOCXReaderPage.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="EPUBReaderPage\EPUBReaderPage.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="EPUBReaderPage\PopEPUBNav.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

@@ -1,9 +1,12 @@
 ﻿using RDDLib.comm;
 using RDDLib.docx;
 using RDDLib.docxv;
+using RDDLib.epub;
+using RDDLib.epubv;
 using RDDLib.pdf;
 using RDDLib.pdfv;
 using RDDOCXReader;
+using RDEPUBReader;
 using RDPDFMaster.Modules.FTS;
 using RDPDFReader;
 using RDPDFReader.Dialogs;
@@ -146,6 +149,49 @@ namespace RDPDFMaster
                 para.m_pos.y = Convert.ToInt32(ApplicationData.Current.LocalSettings.Values[FileToken + "_y"]);
             Frame.Navigate(typeof(DOCXReaderPage), new object[] { para, mFileName });
         }
+        private void epub_open(IRandomAccessStream stream, EPUBDoc doc)
+        {
+            EPUBReaderPara para = new EPUBReaderPara(stream, doc, epub_close);
+            object val;
+            if (ApplicationData.Current.LocalSettings.Values.TryGetValue(mFileToken + "_vmode", out val))
+                para.m_vmode = Convert.ToInt32(val);
+            if (ApplicationData.Current.LocalSettings.Values.TryGetValue(mFileToken + "_page", out val))
+                para.m_pos.pageno = Convert.ToInt32(val);
+            Frame.Navigate(typeof(EPUBReaderPage), new object[] { para, mFileName });
+        }
+        /// <summary>
+        /// Open the stream as an EPUB book, after it failed to open as PDF and as DOCX.
+        /// </summary>
+        /// <param name="stream">Stream of the file to open</param>
+        /// <param name="fail_msg">Message shown if the file is not an EPUB book either</param>
+        private void epub_file_open(IRandomAccessStream stream, String fail_msg)
+        {
+            EPUBDoc doc_epub = new EPUBDoc();
+            if (doc_epub.Open(stream, "") == RD_ERROR.err_ok && doc_epub.PageCount > 0)
+                epub_open(stream, doc_epub);
+            else
+            {
+                doc_epub.Close();
+                pdf_error(stream, fail_msg);
+            }
+        }
+        /// <summary>
+        /// Open the file for reading and writing, or for reading only when write access is refused
+        /// (for example, a file with the Windows read-only attribute).
+        /// </summary>
+        /// <param name="file">File to open</param>
+        /// <returns>Stream of the file; throws if the file can't be read either</returns>
+        private static async Task<IRandomAccessStream> OpenStreamAsync(StorageFile file)
+        {
+            try
+            {
+                return await file.OpenAsync(FileAccessMode.ReadWrite);
+            }
+            catch (Exception)
+            {
+                return await file.OpenAsync(FileAccessMode.Read);
+            }
+        }
         private void file_open(IRandomAccessStream stream, String password)
         {
             PDFDoc doc_pdf = new PDFDoc();
@@ -192,7 +238,7 @@ namespace RDPDFMaster
             switch (err)
             {
                 case RD_ERROR.err_open:
-                    pdf_error(stream, "can't open the PDF file.");
+                    epub_file_open(stream, "can't open the PDF file.");
                     break;
                 case RD_ERROR.err_invalid_para:
                     pdf_error(stream, "invalid parameter.");
@@ -201,7 +247,7 @@ namespace RDPDFMaster
                     pdf_error(stream, "PDF file encrypted with unknown filter.");
                     break;
                 case RD_ERROR.err_bad_file:
-                    pdf_error(stream, "File damaged or invalid format.");
+                    epub_file_open(stream, "File damaged or invalid format.");
                     break;
                 case RD_ERROR.err_password:
                     {
@@ -239,7 +285,7 @@ namespace RDPDFMaster
                         RemoveLastFile();
                     }
                     mFileToken = StorageApplicationPermissions.MostRecentlyUsedList.Add(file);
-                    IRandomAccessStream stream = await file.OpenAsync(FileAccessMode.ReadWrite);
+                    IRandomAccessStream stream = await OpenStreamAsync(file);
                     if (stream != null) file_open(stream, "");
                 }
             }
@@ -289,6 +335,13 @@ namespace RDPDFMaster
                 ApplicationData.Current.LocalSettings.Values[mFileToken + "_y"] = pos.y;
         }
 
+        private void epub_close(int vmode, EPUBPos pos)
+        {
+            //EPUB pages are laid out again on each open, so only the view mode and page are kept.
+            ApplicationData.Current.LocalSettings.Values[mFileToken + "_vmode"] = vmode;
+            ApplicationData.Current.LocalSettings.Values[mFileToken + "_page"] = pos.pageno;
+        }
+
         private void About_Click(Object sender, RoutedEventArgs e)
         {
             Frame.Navigate(typeof(AboutPage));
@@ -309,7 +362,7 @@ namespace RDPDFMaster
                         mFileToken = token;
                         try
                         {
-                            IRandomAccessStream stream = await file.OpenAsync(FileAccessMode.ReadWrite);
+                            IRandomAccessStream stream = await OpenStreamAsync(file);
                             if (stream != null) file_open(stream, "");
                         }
                         catch (Exception ex)
@@ -382,6 +435,8 @@ namespace RDPDFMaster
             filePicker.FileTypeFilter.Add(".pdf");
             filePicker.FileTypeFilter.Add(".DOCX");
             filePicker.FileTypeFilter.Add(".docx");
+            filePicker.FileTypeFilter.Add(".EPUB");
+            filePicker.FileTypeFilter.Add(".epub");
             StorageFile file = await filePicker.PickSingleFileAsync();
             if (file != null)
             {
@@ -397,30 +452,18 @@ namespace RDPDFMaster
                 */
                 try
                 {
-                    IRandomAccessStream stream = await file.OpenAsync(FileAccessMode.ReadWrite);
+                    IRandomAccessStream stream = await OpenStreamAsync(file);
                     if (stream != null)
                     {
                         mFileToken = StorageApplicationPermissions.MostRecentlyUsedList.Add(file);
                         file_open(stream, "");
                     }
                 }
-                catch (Exception ex1)
+                catch (Exception)
                 {
-                    try
-                    {
-                        IRandomAccessStream stream = await file.OpenAsync(FileAccessMode.Read);
-                        if (stream != null)
-                        {
-                            mFileToken = StorageApplicationPermissions.MostRecentlyUsedList.Add(file);
-                            file_open(stream, "");
-                        }
-                    }
-                    catch (Exception ex2)
-                    {
-                        Windows.UI.Popups.MessageDialog msgDlg = new Windows.UI.Popups.MessageDialog("Can't open The PDF file, maybe file is opened by other App.") { Title = "Open Failed" };
-                        msgDlg.Commands.Add(new Windows.UI.Popups.UICommand("OK", uiCommand => { }));
-                        msgDlg.ShowAsync();
-                    }
+                    Windows.UI.Popups.MessageDialog msgDlg = new Windows.UI.Popups.MessageDialog("Can't open the document file, maybe file is opened by other App.") { Title = "Open Failed" };
+                    msgDlg.Commands.Add(new Windows.UI.Popups.UICommand("OK", uiCommand => { }));
+                    msgDlg.ShowAsync();
                 }
             }
         }
@@ -438,6 +481,8 @@ namespace RDPDFMaster
                 resourcePath = resourcePath + "pdf_icon.png";
             else if (title.EndsWith(".docx", StringComparison.OrdinalIgnoreCase))
                 resourcePath = resourcePath + "docx_icon.png";
+            else if (title.EndsWith(".epub", StringComparison.OrdinalIgnoreCase))
+                resourcePath = resourcePath + "epub_icon.png";
             return new BitmapImage(new Uri(resourcePath));
         }
 

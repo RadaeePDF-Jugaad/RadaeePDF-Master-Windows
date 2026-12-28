@@ -21,6 +21,11 @@ namespace RDDLib
 		ref class DOCXPage;
 		ref class DOCXDoc;
 	}
+	namespace epub
+	{
+		ref class EPUBPage;
+		ref class EPUBDoc;
+	}
 	namespace comm
 	{
 		ref class RDBmp;
@@ -389,6 +394,7 @@ namespace RDDLib
 			friend RDDLib::pdf::PDFPage;
 			friend RDDLib::pdf::PDFAnnot;
 			friend RDDLib::docx::DOCXPage;
+			friend RDDLib::epub::EPUBPage;
 			//friend class RDPDFLib::view::DXBlock;
 			PDF_DIB m_dib;
 		};
